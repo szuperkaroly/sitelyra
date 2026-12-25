@@ -1,0 +1,57 @@
+
+from pathlib import Path
+from flask import Flask, Response, send_from_directory
+from plots import generate_sine_plot
+
+BASE_DIR = Path(__file__).parent
+
+app = Flask(__name__)
+
+
+# Sine plot
+@app.route("/test")
+def test():
+    content = generate_sine_plot()
+
+    return Response(
+        content,
+        status=200,
+        mimetype="image/png"
+    )
+
+
+# CSS and JavaScript
+@app.route("/static/<filename>")
+def static_files(filename):
+
+    if filename not in ("style.css", "script.js", "temp.js"):
+        return "Not found", 404
+
+    path = BASE_DIR / "static" / filename
+
+    if not path.is_file():
+        return "Not found", 404
+
+    return send_from_directory(
+        BASE_DIR / "static",
+        filename
+    )
+
+
+# HTML
+@app.route("/")
+def index():
+    html_path = BASE_DIR / "templates" / "index.html"
+
+    try:
+        return Response(
+            html_path.read_bytes(),
+            status=200,
+            mimetype="text/html"
+        )
+    except FileNotFoundError:
+        return "Page not found", 404
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
