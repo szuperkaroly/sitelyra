@@ -21,6 +21,19 @@ def api_post_test():
     return {"message": "Invalid input"}, 400
 
 
+# API GET test
+@app.route("/api_get_test", methods=["GET"])
+def api_get_test():
+    message = request.args.get("message")
+
+    print("Received:", repr(message))
+
+    if message == "ping":
+        return {"message": "pong"}
+
+    return {"message": "Invalid input"}, 400
+
+
 # Sine plot
 @app.route("/test")
 def test():
