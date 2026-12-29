@@ -1,11 +1,22 @@
 
 from pathlib import Path
-from flask import Flask, Response, send_from_directory
+from flask import Flask, Response, send_from_directory, request
 from plots import generate_sine_plot
 
 BASE_DIR = Path(__file__).parent
 
 app = Flask(__name__)
+
+
+# API POST test
+@app.route("/api_post_test", methods=["POST"])
+def api_post_test():
+    data = request.get_json()
+
+    if data.get("message") == "ping":
+        return {"message": "pong"}
+
+    return {"message": "Invalid input"}, 400
 
 
 # Sine plot
