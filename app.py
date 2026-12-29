@@ -1,11 +1,20 @@
 
 from pathlib import Path
-from flask import Flask, Response, send_from_directory, request
+from flask import Flask, Response, send_from_directory, request, abort
 from plots import generate_sine_plot
+from datetime import datetime
 
 BASE_DIR = Path(__file__).parent
 
 app = Flask(__name__)
+
+# Log invalid URLs
+@app.errorhandler(404)
+def log_invalid_url(error):
+    with open(BASE_DIR / "invalid_urls.txt", "a") as f:
+        f.write(f"{datetime.now()} - {request.path}\n")
+
+    return "Not found", 404
 
 
 # API POST test
@@ -51,12 +60,14 @@ def test():
 def static_files(filename):
 
     if filename not in ("style.css", "script.js", "temp.js"):
-        return "Not found", 404
+        # return "Not found", 404
+        abort(404)
 
     path = BASE_DIR / "static" / filename
 
     if not path.is_file():
-        return "Not found", 404
+        # return "Not found", 404
+        abort(404)
 
     return send_from_directory(
         BASE_DIR / "static",
