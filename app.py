@@ -13,9 +13,9 @@ app = Flask(__name__)
 def api_post_test():
     data = request.get_json(silent=True)
 
-    print("Received:", data)
+    print("Received:", repr(data))
 
-    if data == {"message": "ping"}:
+    if data and data.get("message") ==  "ping":
         return {"message": "pong"}
 
     return {"message": "Invalid input"}, 400
