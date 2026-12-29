@@ -11,7 +11,9 @@ app = Flask(__name__)
 # API POST test
 @app.route("/api_post_test", methods=["POST"])
 def api_post_test():
-    data = request.get_json()
+    data = request.get_json(silent=True)
+
+    print("Received JSON:", data)
 
     if data.get("message") == "ping":
         return {"message": "pong"}
